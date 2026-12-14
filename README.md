@@ -73,6 +73,28 @@ to check configured executables and server reachability. If the backend
 supports a safe register read, the diagnostic may ask you to select and approve
 one; it does not scan arbitrary addresses.
 
+### Build before connecting
+
+RegMap detects common embedded project files for CMake, GNU Make, PlatformIO,
+Zephyr west, Keil MDK, IAR EWARM, and Eclipse CDT. Detection is a hint; RegMap
+does not guess or silently execute a build command. Create a VS Code task in
+your project with `"group": "build"`, then run **RegMap: Select Firmware Build
+Task**. The selected task is saved with the current workspace and target
+profile.
+
+Run **RegMap: Run Firmware Build Task** to build explicitly, or enable
+`embeddedRegisterTool.buildBeforeConnect` to be prompted to run the selected
+task before the first OpenOCD/GDB memory connection. Task commands can execute
+arbitrary project commands, so inspect the task before approving it. RegMap
+does not add a flash step itself; a user-selected task may include one, so
+review the task definition before approving it.
+
+With DAP, the debug session is already running before RegMap accesses it. Use
+`preLaunchTask` in your project's debugger launch configuration to build before
+starting that session. CompileDB is not required: its `compile_commands.json`
+helps tools such as clangd understand compiler flags, but does not define a
+reliable full-project build step.
+
 ### Read and inspect registers
 
 1. Expand the loaded device and peripheral tree.
@@ -137,6 +159,9 @@ metadata's reset value; it does not reset the device.
 - **Multi-core targets:** select a reported GDB/MI core or thread when the
   server exposes selectable contexts. DAP and GDB servers vary; this is not
   universal.
+- **Build task integration:** detect common project files, select an existing
+  VS Code Build task, run it explicitly, or opt into a confirmation before
+  connecting through OpenOCD/GDB.
 
 ## Screenshots and video
 
@@ -190,6 +215,7 @@ Open **Settings** and search for `RegMap`.
 | `embeddedRegisterTool.autoRefreshOnPause` | `true` | Refresh safe favorites on pause events. |
 | `embeddedRegisterTool.confirmWrites` | `true` | Ask before register/field writes. |
 | `embeddedRegisterTool.verifyWrites` | `true` | Read back and verify a write when safe and supported. |
+| `embeddedRegisterTool.buildBeforeConnect` | `false` | Ask to run the selected Build task before the first OpenOCD/GDB memory connection. DAP users should configure `preLaunchTask`. |
 | `embeddedRegisterTool.openOcdExecutable` | `openocd` | OpenOCD executable path/name. |
 | `embeddedRegisterTool.openOcdInterfaceConfig` | empty | Probe interface config, e.g. `interface/stlink.cfg`. |
 | `embeddedRegisterTool.openOcdTargetConfig` | empty | Target config, e.g. `target/stm32f4x.cfg`. |
@@ -217,6 +243,10 @@ Open **Settings** and search for `RegMap`.
   config files.
 - **Multi-core selection unavailable:** the backend must report selectable
   contexts; many adapters/targets do not.
+- **No build task available:** create a workspace task in `.vscode/tasks.json`
+  and set its group to `"build"`, then run **RegMap: Select Firmware Build
+  Task**. RegMap detects project files but does not infer a potentially
+  incorrect build command.
 
 Run **Run Backend Diagnostics** and inspect the **RegMap**
 Output panel for additional details.
@@ -251,6 +281,8 @@ Physical hardware validation requires a connected probe and target.
   comparison webviews.
 - [src/registerListProvider.ts](src/registerListProvider.ts) — Favorites and
   Recent Registers views.
+- [src/projectBuild.ts](src/projectBuild.ts) — embedded project build-file
+  detection used to guide task selection.
 - [tests/](tests) — parser/provider tests and GDB/MI/QEMU integration tests.
 
 When adding an SVD file, confirm its accuracy and license. Do not describe a

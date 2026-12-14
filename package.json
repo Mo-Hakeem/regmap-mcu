@@ -110,6 +110,11 @@
           "type": "boolean",
           "default": true,
           "description": "Read back and compare a write when the SVD permits a safe read"
+        },
+        "embeddedRegisterTool.buildBeforeConnect": {
+          "type": "boolean",
+          "default": false,
+          "description": "Ask to run the selected VS Code Build task before the first OpenOCD/GDB memory connection. For DAP, configure preLaunchTask in the debugger launch configuration."
         }
       }
     },
@@ -161,6 +166,14 @@
       {
         "command": "embeddedRegisterTool.readMemory",
         "title": "Read Memory Range"
+      },
+      {
+        "command": "embeddedRegisterTool.selectBuildTask",
+        "title": "RegMap: Select Firmware Build Task"
+      },
+      {
+        "command": "embeddedRegisterTool.runBuildTask",
+        "title": "RegMap: Run Firmware Build Task"
       },
       {
         "command": "embeddedRegisterTool.setupOpenOcd",
@@ -407,7 +420,7 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "npm run compile && node --test tests/svdProvider.test.js tests/gdbMi.integration.test.js",
+    "test": "npm run compile && node --test tests/svdProvider.test.js tests/gdbMi.integration.test.js tests/projectBuild.test.js",
     "prepublish": "npm run compile"
   },
   "devDependencies": {

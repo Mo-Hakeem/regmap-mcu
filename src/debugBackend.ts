@@ -370,7 +370,10 @@ export class OpenOcdGdbBackend implements DebugMemoryBackend {
     private gdb: GdbMiClient | undefined;
     private openOcdOutput = '';
 
-    constructor(private readonly startOpenOcd = true) {
+    constructor(
+        private readonly startOpenOcd = true,
+        private readonly beforeConnect?: () => Promise<void>
+    ) {
         this.name = startOpenOcd ? 'OpenOCD GDB (SWD/JTAG)' : 'GDB remote';
     }
 
@@ -495,6 +498,7 @@ export class OpenOcdGdbBackend implements DebugMemoryBackend {
     }
 
     private async ensureConnected(): Promise<void> {
+        await this.beforeConnect?.();
         await this.ensureOpenOcd();
         if (!this.gdb) {
             const host = this.startOpenOcd ? '127.0.0.1' : this.gdbHost;
@@ -540,13 +544,13 @@ export class OpenOcdGdbBackend implements DebugMemoryBackend {
 
 }
 
-export function createDebugBackend(): DebugMemoryBackend {
+export function createDebugBackend(beforeConnect?: () => Promise<void>): DebugMemoryBackend {
     const backend = vscode.workspace.getConfiguration('embeddedRegisterTool')
         .get<'dap' | 'openocd-gdb' | 'gdb-remote'>('debugBackend', 'dap');
     if (backend === 'dap') {
         return new DapMemoryBackend();
     }
-    return new OpenOcdGdbBackend(backend === 'openocd-gdb');
+    return new OpenOcdGdbBackend(backend === 'openocd-gdb', beforeConnect);
 }
 
 function bytesToValue(bytes: Buffer, endianness: MemoryEndianness): bigint {

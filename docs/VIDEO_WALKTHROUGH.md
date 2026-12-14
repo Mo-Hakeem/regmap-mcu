@@ -10,10 +10,10 @@ README as captured product footage.
 | --- | --- | --- |
 | 0:00–0:08 | VS Code with the RegMap Activity Bar icon | “RegMap lets you browse MCU register definitions, inspect values, and compare changes without leaving VS Code.” |
 | 0:08–0:20 | Expand a loaded SVD device and peripheral; point out register/field metadata | “The SVD supplies addresses, access permissions, reset values, fields, and enumerated values. Load a local SVD or browse the licensed catalog if your device is not included.” |
-| 0:20–0:33 | Show backend Settings or the OpenOCD setup command; show the connected debugger status | “Choose an active DAP adapter, OpenOCD with SWD/JTAG, or an existing GDB server. Emulators work when they expose compatible GDB memory access.” |
-| 0:33–0:47 | Read a safe register and open Register Inspector | “Read while paused, manually, or use live polling when your backend supports it. The Inspector decodes the bit fields and shows recent samples.” |
-| 0:47–1:00 | Open a field edit, show the confirmation/affected-bit information, then cancel or demonstrate only on a safe target | “Writes are confirmed and show the affected bits. Always verify the device, SVD, and side effects before writing.” |
-| 1:00–1:13 | Capture a named snapshot, change target state safely, capture a second snapshot, compare | “Snapshots capture safe registers and report changed values and bit positions. They can also be exported or compared offline.” |
+| 0:20–0:33 | Show a selected project Build task or the OpenOCD setup command | “RegMap can detect common embedded project files and run a VS Code Build task before a GDB connection, after your confirmation.” |
+| 0:33–0:47 | Show the backend and connected debugger status, then read a safe register | “Choose DAP, OpenOCD with SWD/JTAG, or an existing GDB server. DAP projects should use their launch configuration's preLaunchTask.” |
+| 0:47–1:00 | Open Register Inspector, show a field edit and affected bits | “The Inspector decodes fields and shows recent samples. Writes require confirmation; verify the target and SVD first.” |
+| 1:00–1:13 | Capture two named snapshots and compare | “Snapshots capture safe registers and report changed values and bit positions. They can also be exported or compared offline.” |
 | 1:13–1:24 | Show target profile switch and backend diagnostics | “Save profiles for board/debugger combinations, and run diagnostics when a tool or server connection is not working.” |
 | 1:24–1:30 | End card with repository/extension name | “Use the README for setup, settings, and troubleshooting.” |
 

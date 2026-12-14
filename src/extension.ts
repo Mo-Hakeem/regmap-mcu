@@ -5,11 +5,13 @@ import { SvdTreeItem, SvdTreeProvider } from './svdProvider';
 import { createDebugBackend, DebugMemoryBackend } from './debugBackend';
 import { RegisterInspector } from './registerInspector';
 import { RegisterListProvider } from './registerListProvider';
+import { detectBuildProjects } from './projectBuild';
 
 interface SavedTargetProfile {
     name: string;
     deviceId?: string;
-    settings: Record<string, string | number | string[]>;
+    buildTaskId?: string;
+    settings: Record<string, string | number | boolean | string[]>;
     savedAt: number;
 }
 
@@ -22,13 +24,25 @@ const targetProfileSettings = [
     'openOcdArguments',
     'gdbHost',
     'gdbPort',
-    'gdbExecutable'
+    'gdbExecutable',
+    'buildBeforeConnect'
 ] as const;
+
+const buildTaskStateKey = 'embeddedRegisterTool.buildTask';
+const selectBuildTaskCommand = 'embeddedRegisterTool.selectBuildTask';
+
+class BuildTaskCancelledError extends Error {}
+
+function getBuildTaskId(task: vscode.Task): string {
+    return JSON.stringify([task.source, task.name, task.definition]);
+}
 
 export function activate(context: vscode.ExtensionContext): void {
     const provider = new SvdTreeProvider(context);
-    let backend: DebugMemoryBackend = createDebugBackend();
-    provider.setBackend(backend);
+    let backend: DebugMemoryBackend;
+    let completedBuildBackend: DebugMemoryBackend | undefined;
+    let completedBuildTaskId: string | undefined;
+    let pendingBuild: Promise<void> | undefined;
     let polling: NodeJS.Timeout | undefined;
     let reading = false;
     let activeProfileName = context.workspaceState.get<string>('embeddedRegisterTool.activeTargetProfile');
@@ -37,6 +51,193 @@ export function activate(context: vscode.ExtensionContext): void {
     let restartPolling = false;
     let targetState: 'unknown' | 'running' | 'stopped' | 'disconnected' = 'unknown';
     const output = vscode.window.createOutputChannel('RegMap');
+    const resolveBuildTask = async (): Promise<vscode.Task | undefined> => {
+        const selectedId = context.workspaceState.get<string>(buildTaskStateKey);
+        if (!selectedId) {
+            return undefined;
+        }
+        const tasks = await vscode.tasks.fetchTasks();
+        return tasks.find(task =>
+            !task.isBackground &&
+            task.group?.id === vscode.TaskGroup.Build.id &&
+            getBuildTaskId(task) === selectedId
+        );
+    };
+    const executeBuildTask = async (task: vscode.Task): Promise<void> => {
+        if (task.isBackground) {
+            throw new Error('Background/watch tasks cannot be used as pre-connect build tasks.');
+        }
+        let execution: vscode.TaskExecution | undefined;
+        let settled = false;
+        const subscriptions: vscode.Disposable[] = [];
+        let resolveCompletion!: () => void;
+        let rejectCompletion!: (error: Error) => void;
+        const completion = new Promise<void>((resolve, reject) => {
+            resolveCompletion = resolve;
+            rejectCompletion = reject;
+        });
+        const completionResult = completion.then(
+            () => undefined,
+            error => error instanceof Error ? error : new Error(String(error))
+        );
+        const settle = (error?: Error): void => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            subscriptions.forEach(subscription => subscription.dispose());
+            if (error) {
+                rejectCompletion(error);
+            } else {
+                resolveCompletion();
+            }
+        };
+        const matchesTask = (candidate: vscode.TaskExecution): boolean =>
+            execution ? candidate === execution : candidate.task === task;
+
+        subscriptions.push(
+            vscode.tasks.onDidEndTaskProcess(event => {
+                if (!matchesTask(event.execution)) {
+                    return;
+                }
+                if (event.exitCode === 0) {
+                    settle();
+                } else {
+                    settle(new Error(
+                        `Build task "${task.name}" failed` +
+                        (event.exitCode === undefined ? ' or was terminated.' : ` with exit code ${event.exitCode}.`)
+                    ));
+                }
+            }),
+            vscode.tasks.onDidEndTask(event => {
+                if (matchesTask(event.execution)) {
+                    settle(new Error(
+                        `Build task "${task.name}" ended without a process exit code; success could not be verified.`
+                    ));
+                }
+            })
+        );
+
+        try {
+            execution = await vscode.tasks.executeTask(task);
+        } catch (error) {
+            subscriptions.forEach(subscription => subscription.dispose());
+            throw error;
+        }
+        const completionError = await completionResult;
+        subscriptions.forEach(subscription => subscription.dispose());
+        if (completionError) {
+            throw completionError;
+        }
+    };
+    const detectWorkspaceBuildProjects = async () => {
+        const files = await vscode.workspace.findFiles(
+            '**/{CMakeLists.txt,Makefile,makefile,GNUmakefile,platformio.ini,west.yml,*.uvprojx,*.ewp,.cproject}',
+            '**/{node_modules,.git,out,build,dist}/**',
+            100
+        );
+        return detectBuildProjects(files.map(file => vscode.workspace.asRelativePath(file, false)));
+    };
+    const chooseBuildTask = async (): Promise<vscode.Task | undefined> => {
+        const [tasks, projects] = await Promise.all([
+            vscode.tasks.fetchTasks(),
+            detectWorkspaceBuildProjects()
+        ]);
+        const buildTasks = tasks.filter(task =>
+            !task.isBackground && task.group?.id === vscode.TaskGroup.Build.id);
+        const detectedSystems = projects.map(project => project.system);
+        if (buildTasks.length === 0) {
+            const detected = detectedSystems.length > 0
+                ? `Detected ${detectedSystems.join(', ')} project files, but no VS Code tasks are marked as Build.`
+                : 'No recognized C/C++ project build files or VS Code Build tasks were detected.';
+            vscode.window.showWarningMessage(
+                `${detected} Create or mark a task with the "build" group in .vscode/tasks.json, then select it here.`
+            );
+            return undefined;
+        }
+        const hint = detectedSystems.length > 0
+            ? `Detected: ${detectedSystems.join(', ')}.`
+            : 'No supported project build files detected.';
+        const selected = await vscode.window.showQuickPick(
+            buildTasks.map(task => ({
+                label: task.name,
+                description: task.source,
+                detail: `${task.group?.isDefault ? 'Default build task' : 'Build task'} · ${task.definition.type}`,
+                task
+            })),
+            { placeHolder: `${hint} Select a workspace Build task.` }
+        );
+        return selected?.task;
+    };
+    const runTaskWithConfirmation = async (
+        task: vscode.Task,
+        confirmLabel: string
+    ): Promise<boolean> => {
+        const choice = await vscode.window.showWarningMessage(
+            `Run workspace task "${task.name}" from ${task.source}? Review the task definition; workspace tasks can execute arbitrary commands.`,
+            { modal: true },
+            confirmLabel
+        );
+        if (choice !== confirmLabel) {
+            return false;
+        }
+        output.appendLine(`Starting workspace build task: ${task.name} (${task.source})`);
+        output.show(true);
+        try {
+            await executeBuildTask(task);
+        } catch (error) {
+            const message = errorMessage(error);
+            output.appendLine(`Build task failed: ${message}`);
+            vscode.window.showErrorMessage(`RegMap build task failed: ${message}`);
+            throw error;
+        }
+        output.appendLine(`Build task succeeded: ${task.name}`);
+        if (context.workspaceState.get<string>(buildTaskStateKey) === getBuildTaskId(task)) {
+            completedBuildBackend = backend;
+            completedBuildTaskId = getBuildTaskId(task);
+        }
+        return true;
+    };
+    const beforeBackendConnect = async (): Promise<void> => {
+        const config = vscode.workspace.getConfiguration('embeddedRegisterTool');
+        if (config.get<'dap' | 'openocd-gdb' | 'gdb-remote'>('debugBackend', 'dap') === 'dap' ||
+            !config.get<boolean>('buildBeforeConnect', false) ||
+            (completedBuildBackend === backend &&
+                completedBuildTaskId === context.workspaceState.get<string>(buildTaskStateKey))) {
+            return;
+        }
+        if (pendingBuild) {
+            await pendingBuild;
+            return;
+        }
+        pendingBuild = (async () => {
+            let task = await resolveBuildTask();
+            if (!task) {
+                const action = await vscode.window.showWarningMessage(
+                    'Select a VS Code Build task before connecting to the target.',
+                    'Select Build Task'
+                );
+                if (action) {
+                    await vscode.commands.executeCommand(selectBuildTaskCommand);
+                    task = await resolveBuildTask();
+                }
+            }
+            if (!task) {
+                throw new BuildTaskCancelledError('No build task selected.');
+            }
+            const completed = await runTaskWithConfirmation(task, 'Build and Connect');
+            if (!completed) {
+                throw new BuildTaskCancelledError('Build before connect was cancelled.');
+            }
+        })();
+        try {
+            await pendingBuild;
+        } finally {
+            pendingBuild = undefined;
+        }
+    };
+    backend = createDebugBackend(beforeBackendConnect);
+    provider.setBackend(backend);
     const targetStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
     targetStatus.text = '$(debug-start) Register target: unknown';
     targetStatus.show();
@@ -106,6 +307,10 @@ export function activate(context: vscode.ExtensionContext): void {
                 : `Debugger-reported state: ${targetState}`;
             void inspector.refresh();
         } catch (error) {
+            if (error instanceof BuildTaskCancelledError) {
+                targetStatus.text = '$(debug-pause) Build cancelled; no target connection attempted';
+                return;
+            }
             const message = error instanceof Error ? error.message : String(error);
             targetStatus.text = `$(warning) Register read failed`;
             targetStatus.tooltip = message;
@@ -244,6 +449,10 @@ export function activate(context: vscode.ExtensionContext): void {
                     'openOcdTransport',
                     'openOcdArguments'
                 ];
+                if (event.affectsConfiguration('embeddedRegisterTool.buildBeforeConnect')) {
+                    completedBuildBackend = undefined;
+                    completedBuildTaskId = undefined;
+                }
                 reconfigureBackend ||= backendSettings.some(setting =>
                     event.affectsConfiguration(`embeddedRegisterTool.${setting}`));
                 if ([
@@ -258,8 +467,10 @@ export function activate(context: vscode.ExtensionContext): void {
                 }
                 configurationTimer = setTimeout(() => {
                     if (reconfigureBackend) {
-                        backend = createDebugBackend();
+                        backend = createDebugBackend(beforeBackendConnect);
                         provider.setBackend(backend);
+                        completedBuildBackend = undefined;
+                        completedBuildTaskId = undefined;
                         targetState = 'unknown';
                         targetStatus.text = activeProfileName
                             ? `$(debug-start) ${backend.name}: profile ${activeProfileName}`
@@ -285,6 +496,45 @@ export function activate(context: vscode.ExtensionContext): void {
     );
 
     context.subscriptions.push(
+        vscode.commands.registerCommand(selectBuildTaskCommand, async () => {
+            const selected = await chooseBuildTask();
+            if (!selected) {
+                return undefined;
+            }
+            await context.workspaceState.update(buildTaskStateKey, getBuildTaskId(selected));
+            completedBuildBackend = undefined;
+            completedBuildTaskId = undefined;
+            vscode.window.showInformationMessage(
+                `Selected firmware build task "${selected.name}" (${selected.source}).`
+            );
+            return selected;
+        }),
+        vscode.commands.registerCommand('embeddedRegisterTool.runBuildTask', async () => {
+            let task = await resolveBuildTask();
+            if (!task) {
+                const action = await vscode.window.showWarningMessage(
+                    'Select a VS Code Build task before running the firmware build.',
+                    'Select Build Task'
+                );
+                if (action) {
+                    task = await vscode.commands.executeCommand<vscode.Task | undefined>(
+                        selectBuildTaskCommand
+                    );
+                }
+            }
+            if (!task) {
+                return;
+            }
+            try {
+                const completed = await runTaskWithConfirmation(task, 'Run Build Task');
+                if (completed) {
+                    vscode.window.showInformationMessage(`Build task succeeded: ${task.name}.`);
+                }
+            } catch (error) {
+                output.appendLine(`Build task failed: ${errorMessage(error)}`);
+                output.show(true);
+            }
+        }),
         vscode.commands.registerCommand('embeddedRegisterTool.select', (item?: SvdTreeItem) => {
             const selected = item ?? treeView.selection[0];
             if (selected) {
@@ -1004,12 +1254,14 @@ export function activate(context: vscode.ExtensionContext): void {
                 return;
             }
             const config = vscode.workspace.getConfiguration('embeddedRegisterTool');
-            const settings: Record<string, string | number | string[]> = {};
+            const settings: Record<string, string | number | boolean | string[]> = {};
             for (const setting of targetProfileSettings) {
                 if (setting === 'gdbPort') {
                     settings[setting] = config.get<number>(setting, 3333);
                 } else if (setting === 'openOcdArguments') {
                     settings[setting] = config.get<string[]>(setting, []);
+                } else if (setting === 'buildBeforeConnect') {
+                    settings[setting] = config.get<boolean>(setting, false);
                 } else {
                     settings[setting] = config.get<string>(setting, '');
                 }
@@ -1017,6 +1269,7 @@ export function activate(context: vscode.ExtensionContext): void {
             const profile: SavedTargetProfile = {
                 name: name.trim(),
                 deviceId: deviceChoice.deviceId,
+                buildTaskId: context.workspaceState.get<string>(buildTaskStateKey),
                 settings,
                 savedAt: Date.now()
             };
@@ -1061,6 +1314,9 @@ export function activate(context: vscode.ExtensionContext): void {
                     await config.update(setting, value, vscode.ConfigurationTarget.Workspace);
                 }
             }));
+            await context.workspaceState.update(buildTaskStateKey, selected.profile.buildTaskId);
+            completedBuildBackend = undefined;
+            completedBuildTaskId = undefined;
             activeProfileName = selected.profile.name;
             await context.workspaceState.update('embeddedRegisterTool.activeTargetProfile', activeProfileName);
             targetState = 'unknown';
