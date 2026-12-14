@@ -4,6 +4,10 @@
   "description": "Browse, read, and safely edit MCU peripheral registers using CMSIS-SVD and compatible debugger backends.",
   "version": "1.0.0",
   "publisher": "MohamedHakeem",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mo-Hakeem/regmap-mcu.git"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -425,7 +429,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.12.0",
-    "@types/vscode": "^1.93.0",
+    "@types/vscode": "1.85.0",
     "typescript": "^5.5.0"
   },
   "dependencies": {

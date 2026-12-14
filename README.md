@@ -169,11 +169,11 @@ The images below are **illustrative UI mockups**, not captures of a running
 debug session. Values and device names are examples; live presentation depends
 on the SVD and target.
 
-![Illustration of the register tree and Register Inspector](docs/media/register-inspector.svg)
+![Illustration of the register tree and Register Inspector](docs/media/register-inspector.png)
 
-![Illustration of target profiles and backend diagnostics](docs/media/profile-diagnostics.svg)
+![Illustration of target profiles and backend diagnostics](docs/media/profile-diagnostics.png)
 
-![Illustration of a register snapshot comparison](docs/media/snapshot-comparison.svg)
+![Illustration of a register snapshot comparison](docs/media/snapshot-comparison.png)
 
 A recorded product video is not included yet. The [video walkthrough
 storyboard](docs/VIDEO_WALKTHROUGH.md) has a short narration, shot list, and
