@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title description">
+  <title id="title">Snapshot comparison illustration</title>
+  <desc id="description">Illustrative snapshot comparison panel listing changed register values, XOR masks, and changed bit positions.</desc>
+  <rect width="1100" height="470" fill="#1e1e1e"/>
+  <rect width="1100" height="38" fill="#323233"/>
+  <text x="550" y="24" fill="#d4d4d4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Snapshot comparison — illustrative UI mockup</text>
+  <text x="56" y="92" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="600">Baseline vs. after peripheral initialization</text>
+  <text x="56" y="121" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">Only registers present in both snapshots are compared. Capture skips SVD-unsafe reads.</text>
+  <rect x="56" y="151" width="988" height="38" fill="#2d2d30"/>
+  <g fill="#cfcfcf" font-family="Segoe UI, sans-serif" font-size="12" font-weight="600">
+    <text x="72" y="175">REGISTER</text><text x="330" y="175">BASELINE</text><text x="470" y="175">AFTER</text>
+    <text x="590" y="175">CHANGED MASK</text><text x="770" y="175">CHANGED BITS</text>
+  </g>
+  <rect x="56" y="189" width="988" height="60" fill="#1e1e1e"/>
+  <text x="72" y="225" fill="#ffffff" font-family="Consolas, monospace" font-size="13">TESTMCU / GPIOA / ODR</text>
+  <text x="330" y="225" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">0x00000000</text>
+  <text x="470" y="225" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">0x00000005</text>
+  <text x="590" y="225" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">0x00000005</text>
+  <rect x="770" y="207" width="34" height="24" rx="4" fill="#665c30"/>
+  <rect x="812" y="207" width="34" height="24" rx="4" fill="#665c30"/>
+  <text x="787" y="224" fill="#f3d87c" font-family="Consolas, monospace" font-size="12" text-anchor="middle">0</text>
+  <text x="829" y="224" fill="#f3d87c" font-family="Consolas, monospace" font-size="12" text-anchor="middle">2</text>
+  <line x1="56" y1="249" x2="1044" y2="249" stroke="#3c3c3c"/>
+  <text x="72" y="285" fill="#888888" font-family="Segoe UI, sans-serif" font-size="13">No differences are reported for registers missing from either snapshot.</text>
+  <rect x="56" y="333" width="988" height="1" fill="#454545"/>
+  <text x="56" y="366" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">Snapshot JSON can be exported, imported, and compared offline without connecting to a target.</text>
+  <text x="56" y="422" fill="#888888" font-family="Segoe UI, sans-serif" font-size="11">Illustration only: sample values; the real comparison panel uses your snapshots.</text>
+</svg>

@@ -1,0 +1,14 @@
+node_modules/
+out/
+vsix_stage/
+*.vsix
+*.zip
+debug.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db

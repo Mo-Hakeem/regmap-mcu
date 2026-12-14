@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<deviceSchema xmlns:xs="http://www.w3.org/2001/XMLSchema" schemaVersion="1.1">
+  <device>
+    <name>TESTMCU</name>
+    <version>1.0</version>
+    <addressUnitBits>8</addressUnitBits>
+    <width>32</width>
+    <cpu>
+      <name>"Cortex-M33"</name>
+      <revision>r0p0</revision>
+      <endian>little</endian>
+    </cpu>
+    <peripherals>
+      <peripheral>
+        <name>GPIOA</name>
+        <description>General Purpose I/O port A</description>
+        <baseAddress>0x40020000</baseAddress>
+        <registers>
+          <register>
+            <name>ODR</name>
+            <description>Output Data Register</description>
+            <addressOffset>0x00</addressOffset>
+            <fields>
+              <field>
+                <name>OD0</name>
+                <description>Output pin 0</description>
+                <lsb>0</lsb>
+                <msb>0</msb>
+              </field>
+              <field>
+                <name>OD31</name>
+                <description>Output pin 31</description>
+                <lsb>31</lsb>
+                <msb>31</msb>
+              </field>
+            </fields>
+          </register>
+          <register>
+            <name>IDR</name>
+            <description>Input Data Register</description>
+            <addressOffset>0x10</addressOffset>
+          </register>
+        </registers>
+      </peripheral>
+      <peripheral>
+        <name>RCC</name>
+        <description>Reset and Clock Control</description>
+        <baseAddress>0x40021000</baseAddress>
+        <registers>
+          <register>
+            <name>CR</name>
+            <description>Clock control register</description>
+            <addressOffset>0x00</addressOffset>
+          </register>
+        </registers>
+      </peripheral>
+    </peripherals>
+  </device>
+</deviceSchema>

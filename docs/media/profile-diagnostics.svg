@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-labelledby="title description">
+  <title id="title">Target profiles and diagnostics illustration</title>
+  <desc id="description">Illustrative VS Code quick picks for switching a saved debugger profile and running backend diagnostics.</desc>
+  <rect width="1100" height="500" fill="#1e1e1e"/>
+  <rect x="0" y="0" width="1100" height="38" fill="#323233"/>
+  <text x="550" y="24" fill="#d4d4d4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13">Profiles and diagnostics — illustrative UI mockup</text>
+  <rect x="55" y="72" width="460" height="365" rx="8" fill="#252526" stroke="#555555"/>
+  <text x="82" y="111" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600">Switch Target Profile</text>
+  <text x="82" y="139" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">Restore debugger, transport, endpoint, and SVD selection</text>
+  <rect x="76" y="161" width="418" height="52" fill="#04395e"/>
+  <text x="94" y="184" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="14">STM32F4 · ST-Link</text>
+  <text x="94" y="202" fill="#b6d7f0" font-family="Segoe UI, sans-serif" font-size="11">OpenOCD · SWD · SVD: STM32F401</text>
+  <rect x="76" y="219" width="418" height="52" fill="#2d2d30"/>
+  <text x="94" y="242" fill="#d4d4d4" font-family="Segoe UI, sans-serif" font-size="14">QEMU MPS2 · GDB remote</text>
+  <text x="94" y="260" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">127.0.0.1:3333 · SVD: TESTMCU</text>
+  <rect x="76" y="277" width="418" height="52" fill="#2d2d30"/>
+  <text x="94" y="300" fill="#d4d4d4" font-family="Segoe UI, sans-serif" font-size="14">Renode · GDB remote</text>
+  <text x="94" y="318" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">127.0.0.1:3333 · SVD: custom device</text>
+  <text x="82" y="371" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">Profiles are saved per workspace.</text>
+  <text x="82" y="392" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">Values above are examples, not built-in target presets.</text>
+  <rect x="575" y="72" width="470" height="365" rx="8" fill="#252526" stroke="#555555"/>
+  <text x="602" y="111" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="19" font-weight="600">Backend Diagnostics</text>
+  <text x="602" y="139" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">Run from the RegMap command menu</text>
+  <circle cx="617" cy="179" r="7" fill="#89d185"/>
+  <text x="637" y="184" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">GDB executable responds to --version</text>
+  <circle cx="617" cy="217" r="7" fill="#89d185"/>
+  <text x="637" y="222" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">GDB server 127.0.0.1:3333 accepts TCP</text>
+  <circle cx="617" cy="255" r="7" fill="#e2c08d"/>
+  <text x="637" y="260" fill="#d4d4d4" font-family="Consolas, monospace" font-size="13">Safe-register read awaits your approval</text>
+  <rect x="602" y="292" width="413" height="1" fill="#454545"/>
+  <text x="602" y="322" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">Diagnostics do not probe arbitrary addresses.</text>
+  <text x="602" y="344" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">You select an SVD register before any memory test.</text>
+  <text x="602" y="400" fill="#888888" font-family="Segoe UI, sans-serif" font-size="11">Illustration only; actual results depend on your tools and target.</text>
+</svg>

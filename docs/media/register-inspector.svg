@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">RegMap inspector illustration</title>
+  <desc id="description">Illustrative VS Code layout with an SVD register tree and a register inspector showing decoded fields and sample values.</desc>
+  <rect width="1200" height="760" fill="#1e1e1e"/>
+  <rect width="1200" height="38" fill="#323233"/>
+  <circle cx="18" cy="19" r="6" fill="#f14c4c"/>
+  <circle cx="39" cy="19" r="6" fill="#ffbd2e"/>
+  <circle cx="60" cy="19" r="6" fill="#27c93f"/>
+  <text x="600" y="24" fill="#d4d4d4" font-family="Segoe UI, sans-serif" font-size="13" text-anchor="middle">RegMap — illustrative UI mockup</text>
+  <rect x="0" y="38" width="54" height="722" fill="#333333"/>
+  <text x="18" y="83" fill="#d7d7d7" font-family="Segoe UI, sans-serif" font-size="22">▤</text>
+  <text x="18" y="129" fill="#d7d7d7" font-family="Segoe UI, sans-serif" font-size="22">⌕</text>
+  <rect x="5" y="159" width="44" height="42" rx="4" fill="#454545"/>
+  <text x="18" y="188" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22">◉</text>
+  <text x="18" y="235" fill="#d7d7d7" font-family="Segoe UI, sans-serif" font-size="20">⚙</text>
+  <rect x="54" y="38" width="325" height="722" fill="#252526"/>
+  <text x="74" y="70" fill="#bbbbbb" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">EMBEDDED REGISTER TOOL</text>
+  <text x="74" y="104" fill="#dcdcdc" font-family="Segoe UI, sans-serif" font-size="14">⌄  HeavyMCU</text>
+  <text x="96" y="134" fill="#dcdcdc" font-family="Segoe UI, sans-serif" font-size="13">⌄  GPIOA</text>
+  <text x="118" y="164" fill="#b9d7ff" font-family="Segoe UI, sans-serif" font-size="13">⌄  REG_0</text>
+  <rect x="103" y="174" width="255" height="27" fill="#04395e"/>
+  <text x="137" y="193" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12">0x40000000 = 0x3</text>
+  <text x="140" y="226" fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="12">ENABLE   bit 0</text>
+  <text x="140" y="252" fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="12">MODE     bits 3..1</text>
+  <text x="140" y="278" fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="12">DATA     bits 23..8</text>
+  <text x="74" y="327" fill="#dcdcdc" font-family="Segoe UI, sans-serif" font-size="14">⌄  Register Favorites</text>
+  <text x="96" y="356" fill="#a9a9a9" font-family="Segoe UI, sans-serif" font-size="12">No favorites yet</text>
+  <text x="74" y="407" fill="#dcdcdc" font-family="Segoe UI, sans-serif" font-size="14">⌄  Recent Registers</text>
+  <text x="96" y="436" fill="#a9a9a9" font-family="Segoe UI, sans-serif" font-size="12">HeavyMCU / GPIOA / REG_0</text>
+  <rect x="379" y="38" width="821" height="722" fill="#1e1e1e"/>
+  <rect x="379" y="38" width="821" height="36" fill="#252526"/>
+  <text x="402" y="62" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="13">Register Inspector</text>
+  <text x="402" y="112" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="24" font-weight="600">REG_0</text>
+  <text x="402" y="136" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="12">HeavyMCU / GPIOA / REG_0 — sample register</text>
+  <rect x="402" y="155" width="176" height="72" rx="4" fill="#252526" stroke="#454545"/>
+  <rect x="588" y="155" width="176" height="72" rx="4" fill="#252526" stroke="#454545"/>
+  <rect x="774" y="155" width="176" height="72" rx="4" fill="#252526" stroke="#454545"/>
+  <rect x="960" y="155" width="205" height="72" rx="4" fill="#252526" stroke="#454545"/>
+  <text x="416" y="178" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">ADDRESS</text>
+  <text x="416" y="207" fill="#ffffff" font-family="Consolas, monospace" font-size="16">0x40000000</text>
+  <text x="602" y="178" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">CURRENT VALUE</text>
+  <text x="602" y="207" fill="#ffffff" font-family="Consolas, monospace" font-size="16">0x00000003</text>
+  <text x="788" y="178" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">RESET VALUE</text>
+  <text x="788" y="207" fill="#ffffff" font-family="Consolas, monospace" font-size="16">0x00000000</text>
+  <text x="974" y="178" fill="#9d9d9d" font-family="Segoe UI, sans-serif" font-size="11">ACCESS / WIDTH</text>
+  <text x="974" y="207" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="15">read-write / 32 bit</text>
+  <rect x="402" y="247" width="88" height="30" rx="3" fill="#0e639c"/>
+  <rect x="498" y="247" width="104" height="30" rx="3" fill="#0e639c"/>
+  <rect x="610" y="247" width="120" height="30" rx="3" fill="#0e639c"/>
+  <rect x="738" y="247" width="110" height="30" rx="3" fill="#0e639c"/>
+  <text x="446" y="267" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">Read now</text>
+  <text x="550" y="267" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">Edit register</text>
+  <text x="670" y="267" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">Add favorite</text>
+  <text x="793" y="267" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12" text-anchor="middle">Value history</text>
+  <text x="402" y="318" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">Bit view</text>
+  <g font-family="Consolas, monospace" font-size="11" text-anchor="middle">
+    <g fill="#252526" stroke="#555555">
+      <rect x="402" y="333" width="54" height="43"/><rect x="456" y="333" width="54" height="43"/><rect x="510" y="333" width="54" height="43"/><rect x="564" y="333" width="54" height="43"/>
+      <rect x="618" y="333" width="54" height="43"/><rect x="672" y="333" width="54" height="43"/><rect x="726" y="333" width="54" height="43"/><rect x="780" y="333" width="54" height="43"/>
+    </g>
+    <g fill="#9d9d9d"><text x="429" y="349">31</text><text x="483" y="349">30</text><text x="537" y="349">29</text><text x="591" y="349">28</text><text x="645" y="349">27</text><text x="699" y="349">26</text><text x="753" y="349">25</text><text x="807" y="349">24</text></g>
+    <g fill="#ffffff"><text x="429" y="367">0</text><text x="483" y="367">0</text><text x="537" y="367">0</text><text x="591" y="367">0</text><text x="645" y="367">0</text><text x="699" y="367">0</text><text x="753" y="367">0</text><text x="807" y="367">0</text></g>
+    <g fill="#252526" stroke="#555555"><rect x="834" y="333" width="54" height="43"/><rect x="888" y="333" width="54" height="43"/><rect x="942" y="333" width="54" height="43"/><rect x="996" y="333" width="54" height="43"/></g>
+    <g fill="#9d9d9d"><text x="861" y="349">3</text><text x="915" y="349">2</text><text x="969" y="349">1</text><text x="1023" y="349">0</text></g>
+    <g fill="#ffffff"><text x="861" y="367">0</text><text x="915" y="367">0</text><text x="969" y="367">1</text></g>
+    <rect x="996" y="333" width="54" height="43" fill="#0e639c" stroke="#f0c674"/><text x="1023" y="367" fill="#ffffff">1</text>
+  </g>
+  <text x="402" y="416" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">Fields</text>
+  <rect x="402" y="429" width="763" height="30" fill="#2d2d30"/>
+  <g fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="11">
+    <text x="414" y="449">FIELD</text><text x="590" y="449">BITS</text><text x="682" y="449">VALUE</text><text x="828" y="449">ACCESS / SIDE EFFECTS</text><text x="1092" y="449">ACTION</text>
+  </g>
+  <line x1="402" y1="459" x2="1165" y2="459" stroke="#3c3c3c"/>
+  <text x="414" y="482" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12">ENABLE</text>
+  <text x="590" y="482" fill="#cccccc" font-family="Consolas, monospace" font-size="12">0</text>
+  <text x="682" y="482" fill="#ffffff" font-family="Consolas, monospace" font-size="12">0x1</text>
+  <text x="828" y="482" fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="12">read-write</text>
+  <rect x="1075" y="465" width="72" height="24" rx="3" fill="#0e639c"/>
+  <text x="1111" y="481" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle">Set enum</text>
+  <line x1="402" y1="497" x2="1165" y2="497" stroke="#3c3c3c"/>
+  <text x="414" y="520" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="12">MODE</text>
+  <text x="590" y="520" fill="#cccccc" font-family="Consolas, monospace" font-size="12">3..1</text>
+  <text x="682" y="520" fill="#ffffff" font-family="Consolas, monospace" font-size="12">0x1 (ON)</text>
+  <text x="828" y="520" fill="#cccccc" font-family="Segoe UI, sans-serif" font-size="12">read-write</text>
+  <rect x="1075" y="503" width="72" height="24" rx="3" fill="#0e639c"/>
+  <text x="1111" y="519" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="11" text-anchor="middle">Edit</text>
+  <text x="402" y="572" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600">Recent samples</text>
+  <line x1="402" y1="653" x2="1165" y2="653" stroke="#555555"/>
+  <g fill="#3794ff" opacity="0.8">
+    <rect x="414" y="624" width="16" height="29"/><rect x="441" y="608" width="16" height="45"/><rect x="468" y="632" width="16" height="21"/><rect x="495" y="590" width="16" height="63"/><rect x="522" y="615" width="16" height="38"/><rect x="549" y="578" width="16" height="75"/><rect x="576" y="602" width="16" height="51"/><rect x="603" y="586" width="16" height="67"/><rect x="630" y="613" width="16" height="40"/><rect x="657" y="569" width="16" height="84"/><rect x="684" y="596" width="16" height="57"/><rect x="711" y="581" width="16" height="72"/><rect x="738" y="602" width="16" height="51"/><rect x="765" y="575" width="16" height="78"/><rect x="792" y="589" width="16" height="64"/>
+  </g>
+  <text x="402" y="691" fill="#888888" font-family="Segoe UI, sans-serif" font-size="11">Illustration only: SVD-derived field names and sample values; connect to a target to see live data.</text>
+</svg>

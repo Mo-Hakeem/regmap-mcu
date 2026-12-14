@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Device>
+  <Name>STM32F401</Name>
+  <Family>STM32F4</Family>
+  <Vendor>STMicroelectronics</Vendor>
+  <Package>VLQF100</Package>
+  <Device>STM32F401</Device>
+  <Memory>
+    <Flash rowspan="2">0x08000000 0x00020000 0x00000000</Flash>
+    <RAM rowspan="2">0x20000000 0x00001000 0x00000000</RAM>
+  </Memory>
+  <Peripheral>
+    <Name>GPIOA</Name>
+    <Address>0x48000000</Address>
+    <Reset>0xFFFFFFFF</Reset>
+    <Register>
+      <Name>ODR</Name>
+      <Address>0x48000014</Address>
+      <Size>32</Size>
+      <Access>rw</Access>
+      <Reset>0x00000000</Reset>
+      <Bits>
+        <Bit>0..7</Bit>
+        <Bit>8..15</Bit>
+        <Bit>16..23</Bit>
+        <Bit>24..31</Bit>
+      </Bits>
+    </Register>
+    <Register>
+      <Name>IDR</Name>
+      <Address>0x48000010</Address>
+      <Size>32</Size>
+      <Access>r</Access>
+      <Reset>0x00000000</Reset>
+    </Register>
+  </Peripheral>
+</Device>

@@ -1,0 +1,421 @@
+{
+  "name": "regmap-mcu",
+  "displayName": "RegMap — MCU Register Explorer",
+  "description": "Browse, read, and safely edit MCU peripheral registers using CMSIS-SVD and compatible debugger backends.",
+  "version": "1.0.0",
+  "publisher": "MohamedHakeem",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:embeddedRegisterToolView",
+    "onView:embeddedRegisterFavoritesView",
+    "onView:embeddedRegisterRecentView"
+  ],
+  "main": "./out/extension.js",
+  "extensionDependencies": [],
+  "contributes": {
+    "configuration": {
+      "title": "RegMap — MCU Register Explorer",
+      "properties": {
+        "embeddedRegisterTool.debugBackend": {
+          "type": "string",
+          "enum": ["dap", "openocd-gdb", "gdb-remote"],
+          "default": "dap",
+          "enumDescriptions": [
+            "Use the active VS Code debug adapter through DAP memory requests",
+            "Launch OpenOCD and access memory through GDB",
+            "Connect to an existing GDB remote server, such as a simulator"
+          ],
+          "description": "Debugger backend used for live register reads and writes"
+        },
+        "embeddedRegisterTool.valueMode": {
+          "type": "string",
+          "enum": ["live", "paused", "manual"],
+          "default": "paused",
+          "description": "Read live while running, read only after a stopped event, or refresh manually"
+        },
+        "embeddedRegisterTool.allowLivePolling": {
+          "type": "boolean",
+          "default": false,
+          "description": "Permit automatic register reads while the target is running or its state is unknown; some adapters may halt or affect the target"
+        },
+        "embeddedRegisterTool.autoRefreshOnBreakpoint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh safe favorite registers when a VS Code debug adapter reports a breakpoint stop"
+        },
+        "embeddedRegisterTool.autoRefreshOnPause": {
+          "type": "boolean",
+          "default": true,
+          "description": "Refresh safe favorite registers when the user pauses the target"
+        },
+        "embeddedRegisterTool.pollIntervalMs": {
+          "type": "number",
+          "default": 500,
+          "minimum": 100,
+          "description": "Live register polling interval"
+        },
+        "embeddedRegisterTool.openOcdExecutable": {
+          "type": "string",
+          "default": "openocd",
+          "description": "OpenOCD executable"
+        },
+        "embeddedRegisterTool.gdbHost": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "GDB remote server host, used by OpenOCD and simulator connections"
+        },
+        "embeddedRegisterTool.openOcdInterfaceConfig": {
+          "type": "string",
+          "default": "",
+          "description": "OpenOCD interface configuration, for example interface/stlink.cfg"
+        },
+        "embeddedRegisterTool.openOcdTargetConfig": {
+          "type": "string",
+          "default": "",
+          "description": "OpenOCD target configuration, for example target/stm32f4x.cfg"
+        },
+        "embeddedRegisterTool.openOcdTransport": {
+          "type": "string",
+          "enum": ["swd", "jtag"],
+          "default": "swd",
+          "description": "OpenOCD transport used to connect to the MCU"
+        },
+        "embeddedRegisterTool.openOcdArguments": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Additional OpenOCD command-line arguments"
+        },
+        "embeddedRegisterTool.gdbExecutable": {
+          "type": "string",
+          "default": "gdb",
+          "description": "GDB executable used for OpenOCD memory operations"
+        },
+        "embeddedRegisterTool.gdbPort": {
+          "type": "number",
+          "default": 3333,
+          "description": "OpenOCD GDB remote port"
+        },
+        "embeddedRegisterTool.confirmWrites": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask for confirmation before writing MCU registers"
+        },
+        "embeddedRegisterTool.verifyWrites": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read back and compare a write when the SVD permits a safe read"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "embeddedRegisterTool.select",
+        "title": "Select Register"
+      },
+      {
+        "command": "embeddedRegisterTool.edit",
+        "title": "Edit Register Value"
+      },
+      {
+        "command": "embeddedRegisterTool.search",
+        "title": "Search Register"
+      },
+      {
+        "command": "embeddedRegisterTool.loadSvd",
+        "title": "Load SVD File"
+      },
+      {
+        "command": "embeddedRegisterTool.refresh",
+        "title": "Refresh"
+      },
+      {
+        "command": "embeddedRegisterTool.read",
+        "title": "Read Register Values"
+      },
+      {
+        "command": "embeddedRegisterTool.downloadSvd",
+        "title": "Download SVD from HTTPS URL"
+      },
+      {
+        "command": "embeddedRegisterTool.browseSvdCatalog",
+        "title": "Browse Licensed SVD Catalog"
+      },
+      {
+        "command": "embeddedRegisterTool.toggleFavorite",
+        "title": "Toggle Register Favorite"
+      },
+      {
+        "command": "embeddedRegisterTool.export",
+        "title": "Export Register Data"
+      },
+      {
+        "command": "embeddedRegisterTool.history",
+        "title": "Show Register History"
+      },
+      {
+        "command": "embeddedRegisterTool.readMemory",
+        "title": "Read Memory Range"
+      },
+      {
+        "command": "embeddedRegisterTool.setupOpenOcd",
+        "title": "Configure OpenOCD Probe and Target"
+      },
+      {
+        "command": "embeddedRegisterTool.restoreResetValue",
+        "title": "Write SVD Reset Value"
+      },
+      {
+        "command": "embeddedRegisterTool.undoWrite",
+        "title": "Restore Previous Register Value"
+      },
+      {
+        "command": "embeddedRegisterTool.browseDevices",
+        "title": "Browse Loaded SVD Devices"
+      },
+      {
+        "command": "embeddedRegisterTool.showFavorites",
+        "title": "Show Favorite Registers"
+      },
+      {
+        "command": "embeddedRegisterTool.openInspector",
+        "title": "Open Register Inspector"
+      },
+      {
+        "command": "embeddedRegisterTool.filter",
+        "title": "Filter Devices and Peripherals"
+      },
+      {
+        "command": "embeddedRegisterTool.clearFilter",
+        "title": "Clear Register Filters"
+      },
+      {
+        "command": "embeddedRegisterTool.captureSnapshot",
+        "title": "Capture Register Snapshot"
+      },
+      {
+        "command": "embeddedRegisterTool.compareSnapshot",
+        "title": "Compare Register Snapshot"
+      },
+      {
+        "command": "embeddedRegisterTool.selectCore",
+        "title": "Select Debugger Core or Thread"
+      },
+      {
+        "command": "embeddedRegisterTool.showConnectionDetails",
+        "title": "Show Debug Connection Details"
+      },
+      {
+        "command": "embeddedRegisterTool.saveTargetProfile",
+        "title": "Save Target Profile"
+      },
+      {
+        "command": "embeddedRegisterTool.switchTargetProfile",
+        "title": "Switch Target Profile"
+      },
+      {
+        "command": "embeddedRegisterTool.deleteTargetProfile",
+        "title": "Delete Target Profile"
+      },
+      {
+        "command": "embeddedRegisterTool.diagnoseBackend",
+        "title": "Run Backend Diagnostics"
+      },
+      {
+        "command": "embeddedRegisterTool.compareSnapshots",
+        "title": "Compare Two Snapshots"
+      },
+      {
+        "command": "embeddedRegisterTool.exportSnapshot",
+        "title": "Export Snapshot"
+      },
+      {
+        "command": "embeddedRegisterTool.importSnapshot",
+        "title": "Import Snapshot"
+      }
+    ],
+    "views": {
+      "activitybar": [
+        {
+          "id": "embeddedRegisterToolView",
+          "name": "RegMap"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "embeddedRegisterFavoritesView",
+          "name": "Register Favorites"
+        },
+        {
+          "id": "embeddedRegisterRecentView",
+          "name": "Recent Registers"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": {
+        "embeddedRegisterToolView": [
+          {
+            "command": "embeddedRegisterTool.refresh",
+            "title": "Refresh"
+          },
+          {
+            "command": "embeddedRegisterTool.loadSvd",
+            "title": "Load SVD"
+          },
+          {
+            "command": "embeddedRegisterTool.downloadSvd",
+            "title": "Download SVD"
+          },
+          {
+            "command": "embeddedRegisterTool.browseSvdCatalog",
+            "title": "Browse SVD Catalog"
+          },
+          {
+            "command": "embeddedRegisterTool.filter",
+            "title": "Filter"
+          },
+          {
+            "command": "embeddedRegisterTool.clearFilter",
+            "title": "Clear Filter"
+          },
+          {
+            "command": "embeddedRegisterTool.captureSnapshot",
+            "title": "Capture Snapshot"
+          },
+          {
+            "command": "embeddedRegisterTool.compareSnapshot",
+            "title": "Compare Snapshot"
+          },
+          {
+            "command": "embeddedRegisterTool.selectCore",
+            "title": "Select Core/Thread"
+          },
+          {
+            "command": "embeddedRegisterTool.saveTargetProfile",
+            "title": "Save Target Profile"
+          },
+          {
+            "command": "embeddedRegisterTool.switchTargetProfile",
+            "title": "Switch Target Profile"
+          },
+          {
+            "command": "embeddedRegisterTool.deleteTargetProfile",
+            "title": "Delete Target Profile"
+          },
+          {
+            "command": "embeddedRegisterTool.diagnoseBackend",
+            "title": "Diagnose Backend"
+          },
+          {
+            "command": "embeddedRegisterTool.compareSnapshots",
+            "title": "Compare Snapshots"
+          },
+          {
+            "command": "embeddedRegisterTool.importSnapshot",
+            "title": "Import Snapshot"
+          },
+          {
+            "command": "embeddedRegisterTool.exportSnapshot",
+            "title": "Export Snapshot"
+          }
+        ]
+      },
+      "view/item/context": [
+        {
+          "command": "embeddedRegisterTool.edit",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "inline"
+        },
+        {
+          "command": "embeddedRegisterTool.edit",
+          "when": "view == embeddedRegisterToolView && viewItem == field",
+          "group": "inline"
+        },
+        {
+          "command": "embeddedRegisterTool.read",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "inline"
+        },
+        {
+          "command": "embeddedRegisterTool.toggleFavorite",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.history",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.restoreResetValue",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.undoWrite",
+          "when": "view == embeddedRegisterToolView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.history",
+          "when": "view == embeddedRegisterToolView && viewItem == field",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.openInspector",
+          "when": "(view == embeddedRegisterFavoritesView || view == embeddedRegisterRecentView) && (viewItem == register || viewItem == field)",
+          "group": "inline"
+        },
+        {
+          "command": "embeddedRegisterTool.edit",
+          "when": "(view == embeddedRegisterFavoritesView || view == embeddedRegisterRecentView) && (viewItem == register || viewItem == field)",
+          "group": "inline"
+        },
+        {
+          "command": "embeddedRegisterTool.read",
+          "when": "view == embeddedRegisterFavoritesView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.toggleFavorite",
+          "when": "view == embeddedRegisterFavoritesView && viewItem == register",
+          "group": "navigation"
+        },
+        {
+          "command": "embeddedRegisterTool.history",
+          "when": "(view == embeddedRegisterFavoritesView || view == embeddedRegisterRecentView) && (viewItem == register || viewItem == field)",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "icon": "resources/icon.png",
+  "files": [
+    "src/**/*.ts",
+    "out/**/*.js",
+    "resources/**",
+    "docs/**",
+    "package.json",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test tests/svdProvider.test.js tests/gdbMi.integration.test.js",
+    "prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "@types/vscode": "^1.93.0",
+    "typescript": "^5.5.0"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  }
+}

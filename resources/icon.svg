@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title description">
+  <title id="title">RegMap — MCU Register Explorer</title>
+  <desc id="description">A blue microcontroller chip with illuminated register bits.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10263D"/>
+      <stop offset="1" stop-color="#071421"/>
+    </linearGradient>
+    <linearGradient id="die" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173E62"/>
+      <stop offset="1" stop-color="#102A43"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="27" fill="url(#background)"/>
+  <path d="M43 22v11M64 22v11M85 22v11M43 95v11M64 95v11M85 95v11M22 43h11M22 64h11M22 85h11M95 43h11M95 64h11M95 85h11"
+        fill="none" stroke="#55B9FF" stroke-width="5" stroke-linecap="round"/>
+  <rect x="32" y="31" width="64" height="66" rx="11" fill="url(#die)" stroke="#B8E8FF" stroke-width="3"/>
+  <path d="M43 45h42M43 64h42M43 83h42" fill="none" stroke="#2B5B7D" stroke-width="2"/>
+  <g fill="#DDF5FF">
+    <rect x="42" y="40" width="7" height="10" rx="2"/>
+    <rect x="53" y="40" width="7" height="10" rx="2"/>
+    <rect x="75" y="40" width="7" height="10" rx="2"/>
+    <rect x="42" y="59" width="7" height="10" rx="2"/>
+    <rect x="64" y="59" width="7" height="10" rx="2"/>
+    <rect x="75" y="59" width="7" height="10" rx="2"/>
+    <rect x="53" y="78" width="7" height="10" rx="2"/>
+    <rect x="64" y="78" width="7" height="10" rx="2"/>
+  </g>
+  <g fill="#1E90FF">
+    <rect x="64" y="40" width="7" height="10" rx="2"/>
+    <rect x="53" y="59" width="7" height="10" rx="2"/>
+    <rect x="42" y="78" width="7" height="10" rx="2"/>
+    <rect x="75" y="78" width="7" height="10" rx="2"/>
+  </g>
+  <circle cx="97" cy="31" r="8" fill="#10263D"/>
+  <circle cx="97" cy="31" r="4.5" fill="#52E0B8"/>
+</svg>
